@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ismail Gidado | Fullstack Engineer</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/framer-motion@10.12.16/dist/framer-motion.js"></script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        dark: {
+                            bg: '#09090b',
+                            card: '#18181b',
+                            text: '#f4f4f5',
+                            accent: '#3b82f6', 
+                        },
+                        light: {
+                            bg: '#ffffff',
+                            card: '#f4f4f5',
+                            text: '#09090b',
+                            accent: '#2563eb',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Smooth Theme Transition */
+        body { 
+            transition: background-color 0.3s ease, color 0.3s ease; 
+            cursor: none; /* Hide default cursor */
+            overflow-x: hidden; /* Prevent horizontal scrolling */
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #52525b; border-radius: 10px; }
+        
+        /* Neo-Brutalism Button Shadow */
+        .btn-shadow { box-shadow: 4px 4px 0px 0px currentColor; }
+        .btn-shadow:active { box-shadow: 1px 1px 0px 0px currentColor; transform: translate(3px, 3px); }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .light .glass-panel {
+            background: rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        /* Custom Cursor - High Performance Code Icon */
+        .custom-cursor {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            /* This is a custom SVG of </> that is built directly into the CSS */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b82f6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='16 18 22 12 16 6'%3E%3C/polyline%3E%3Cpolyline points='8 6 2 12 8 18'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            /* Soft blue glow to make it stand out on dark/light themes */
+            filter: drop-shadow(0 0 5px rgba(59, 130, 246, 0.5));
+            transition: transform 0.1s ease-out, width 0.2s ease, height 0.2s ease;
+        }
+
+        /* Show default cursor on mobile since custom cursors don't work there */
+        @media (max-width: 768px) {
+            .custom-cursor { display: none; }
+            html, body { cursor: auto !important; }
+        }
+
+        .custom-cursor.hover {
+            transform: translate(-50%, -50%) scale(1.5);
+        }
+        .custom-cursor.tap {
+            animation: tap-effect 0.3s ease;
+        }
+        @keyframes tap-effect {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.8; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-[#09090b] text-[#f4f4f5] antialiased selection:bg-blue-500 selection:text-white">
+    <div id="custom-cursor" class="custom-cursor"></div>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { motion, AnimatePresence } = window.Motion;
+
+        // --- Configuration Data ---
+        const TECH_STACK = [
+            { name: "React.js", url: "https://react.dev", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" },
+            { name: "React Native", url: "https://reactnative.dev", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" },
+            { name: "Node.js", url: "https://nodejs.org", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" },
+            { name: "Tailwind CSS", url: "https://tailwindcss.com", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-plain.svg" },
+            { name: "Firebase", url: "https://firebase.google.com", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg" },
+            { name: "Supabase", url: "https://supabase.com", icon: "https://raw.githubusercontent.com/simple-icons/simple-icons/master/icons/supabase.svg" },
+        ];
+
+        const PROJECTS = [
+            {
+                title: "Textmob",
+                category: "Communication",
+                desc: "A latency-optimized messaging platform engineered for real-time speed. Handles socket connections efficiently to ensure zero message loss.",
+                link: "https://textmob.web.app",
+                stack: ["React", "Firebase", "Real-time DB"]
+            },
+            {
+                title: "Lex AI",
+                category: "Artificial Intelligence",
+                desc: "An intelligent assistant bridging the gap between human query and machine execution. Integrates LLMs to provide context-aware answers.",
+                link: "https://mylex.onrender.com",
+                stack: ["Node.js", "OpenAI", "Express"]
+            },
+            {
+                title: "Shakuur Portfolio",
+                category: "Web Experience",
+                desc: "A client commission focused on high-performance rendering and SEO optimization. Achieved a 99/100 Lighthouse performance score.",
+                link: "https://shakuur.netlify.app",
+                stack: ["React", "Motion", "Tailwind"]
+            }
+        ];
+
+        // --- Icons Component (SVGs) ---
+        const SunIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>;
+        const MoonIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>;
+        const ArrowRight = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>;
+        const WhatsAppIcon = () => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="20" height="20"><path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-23.2-115-64-157.1zM224 512c-35.5 0-69.8-9.7-99.4-27.8L24 463.5l20.5-100.6C26.8 332.3 17 297.1 17 260C17 138.1 116.6 38.5 238.5 38.5c36.9 0 72.1 9.8 102.6 27.5 42 24.3 75.5 61.9 95.4 105.6 19.9 43.7 30 91.2 30 141.4 0 122-99.6 221.6-221.5 221.6h-.1zM67.1 361.9l-4.3 22.2 23.1-3.9c3.1-.5 6.3-.2 9.3.9l67.6 37.3c-5.6-18.4-8.4-37.9-8.4-57.7 0-103.6 84-187.6 187.6-187.6 19.8 0 39.3 3 57.7 8.6l-37.3-67.6c-1.1-3-.4-6.2.9-9.3l3.9-23.1-22.2 4.3C321.1 61.3 282.7 51 242 51c-105.9 0-192 86.1-192 192 0 40.7 12.7 80.3 36.8 114.3l.3.6zM224 416c-88.4 0-160-71.6-160-160s71.6-160 160-160 160 71.6 160 160-71.6 160-160 160zm0-288c-70.7 0-128 57.3-128 128s57.3 128 128 128 128-57.3 128-128-57.3-128-128-128z"/></svg>;
+        const MenuIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>;
+        const XIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m18 6-12 12"/><path d="m6 6 12 12"/></svg>;
+
+        // --- Main App Component ---
+        const App = () => {
+            const [darkMode, setDarkMode] = useState(true);
+            const [activeTab, setActiveTab] = useState('web');
+            const [menuOpen, setMenuOpen] = useState(false);
+
+            // Toggle Theme Class on Body
+            useEffect(() => {
+                if (darkMode) {
+                    document.body.classList.remove('bg-white', 'text-black');
+                    document.body.classList.add('bg-[#09090b]', 'text-[#f4f4f5]');
+                } else {
+                    document.body.classList.remove('bg-[#09090b]', 'text-[#f4f4f5]');
+                    document.body.classList.add('bg-white', 'text-black');
+                }
+            }, [darkMode]);
+
+            useEffect(() => {
+                const cursor = document.querySelector('.custom-cursor');
+                
+                const moveCursor = (e) => {
+                    cursor.style.left = `${e.clientX}px`;
+                    cursor.style.top = `${e.clientY}px`;
+                };
+
+                const handleHover = () => {
+                    cursor.style.transform = 'translate(-50%, -50%) scale(1.5)';
+                    cursor.style.filter = 'drop-shadow(0 0 15px rgba(59, 130, 246, 0.8))';
+                };
+
+                const handleUnhover = () => {
+                    cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+                    cursor.style.filter = 'drop-shadow(0 0 5px rgba(59, 130, 246, 0.5))';
+                };
+
+                window.addEventListener('mousemove', moveCursor);
+                
+                // Select all interactive elements
+                const links = document.querySelectorAll('a, button, .glass');
+                links.forEach(link => {
+                    link.addEventListener('mouseenter', handleHover);
+                    link.addEventListener('mouseleave', handleUnhover);
+                });
+
+                return () => {
+                    window.removeEventListener('mousemove', moveCursor);
+                };
+            }, []);
+
+            // Custom Cursor Logic
+            useEffect(() => {
+                const cursor = document.getElementById('custom-cursor');
+                const moveCursor = (e) => {
+                    cursor.style.left = `${e.clientX}px`;
+                    cursor.style.top = `${e.clientY}px`;
+                };
+                const addHover = () => cursor.classList.add('hover');
+                const removeHover = () => cursor.classList.remove('hover');
+                const handleTap = () => {
+                    cursor.classList.add('tap');
+                    setTimeout(() => cursor.classList.remove('tap'), 300);
+                };
+
+                document.addEventListener('mousemove', moveCursor);
+                document.querySelectorAll('a, button').forEach(el => {
+                    el.addEventListener('mouseenter', addHover);
+                    el.addEventListener('mouseleave', removeHover);
+                });
+                document.addEventListener('mousedown', handleTap);
+
+                return () => {
+                    document.removeEventListener('mousemove', moveCursor);
+                    document.querySelectorAll('a, button').forEach(el => {
+                        el.removeEventListener('mouseenter', addHover);
+                        el.removeEventListener('mouseleave', removeHover);
+                    });
+                    document.removeEventListener('mousedown', handleTap);
+                };
+            }, []);
+
+            const themeColors = darkMode 
+                ? { border: 'border-white/10', hover: 'hover:bg-white/5', textSub: 'text-gray-400', accent: 'text-blue-400', btn: 'bg-white text-black' }
+                : { border: 'border-black/10', hover: 'hover:bg-black/5', textSub: 'text-gray-600', accent: 'text-blue-600', btn: 'bg-black text-white' };
+
+            return (
+                <div className={`min-h-screen transition-colors duration-300 ${darkMode ? 'dark' : 'light'}`}>
+                    
+                  <nav className={`fixed top-0 inset-x-0 z-50 backdrop-blur-md border-b ${themeColors.border} ${darkMode ? 'bg-black/80' : 'bg-white/80'}`}>
+    <div className="max-w-6xl mx-auto px-4 h-14 flex items-center gap-4">
+        
+        {/* 1. Menu Icon BEFORE the Logo (Mobile Only) */}
+        <button 
+            className="md:hidden p-2 -ml-2 hover:opacity-70 transition-opacity"
+            onClick={() => setMenuOpen(!menuOpen)}
+        >
+            {menuOpen ? <XIcon size={20} /> : <MenuIcon size={20} />}
+        </button>
+
+        {/* 2. Logo */}
+        <div className="text-lg font-bold font-mono tracking-tighter flex-1 md:flex-none">
+            IG<span className={themeColors.accent}>_</span>DEV
+        </div>
+        
+        {/* 3. Desktop Navigation & Theme Toggle */}
+        <div className="flex items-center gap-6 ml-auto">
+            <div className="hidden md:flex items-center gap-6 text-xs font-medium tracking-widest">
+                <a href="#philosophy" className="hover:text-blue-500 transition-colors">PHILOSOPHY</a>
+                <a href="#work" className="hover:text-blue-500 transition-colors">WORK</a>
+                <a href="#pricing" className="hover:text-blue-500 transition-colors">INVESTMENT</a>
+                
+                {/* Theme Toggle (Desktop stays in nav) */}
+                <button 
+                    onClick={() => setDarkMode(!darkMode)}
+                    className={`p-2 rounded-full border ${themeColors.border} ${themeColors.hover}`}
+                >
+                    {darkMode ? <SunIcon size={16}/> : <MoonIcon size={16}/>}
+                </button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+{/* Mobile Menu - Compact Floating Style */}
+<AnimatePresence>
+    {menuOpen && (
+        <motion.div 
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            className={`md:hidden fixed top-16 left-4 right-4 z-40 rounded-2xl border backdrop-blur-2xl shadow-2xl overflow-hidden ${themeColors.border} ${darkMode ? 'bg-zinc-900/95' : 'bg-white/95'}`}
+        >
+            <div className="flex flex-col p-2 text-sm font-medium">
+                <a href="#philosophy" onClick={() => setMenuOpen(false)} 
+                   className="px-4 py-3 rounded-xl hover:bg-neutral-500/10 transition-colors">
+                    PHILOSOPHY
+                </a>
+                <a href="#work" onClick={() => setMenuOpen(false)} 
+                   className="px-4 py-3 rounded-xl hover:bg-neutral-500/10 transition-colors">
+                    WORK
+                </a>
+                <a href="#pricing" onClick={() => setMenuOpen(false)} 
+                   className="px-4 py-3 rounded-xl hover:bg-neutral-500/10 transition-colors">
+                    INVESTMENT
+                </a>
+
+                {/* Theme Toggle INSIDE Menu (Mobile Only) */}
+                <div className={`mt-2 p-4 border-t ${themeColors.border} flex items-center justify-between`}>
+                    <span className="text-xs opacity-50 uppercase font-bold tracking-widest">Theme</span>
+                    <button 
+                        onClick={() => setDarkMode(!darkMode)}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-full border ${themeColors.border} bg-neutral-500/5`}
+                    >
+                        {darkMode ? <><SunIcon size={14}/> Light</> : <><MoonIcon size={14}/> Dark</>}
+                    </button>
+                </div>
+            </div>
+        </motion.div>
+    )}
+</AnimatePresence>
+                    {/* --- Hero Section --- */}
+                    <header className="pt-32 pb-20 px-4 sm:px-6 max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
+                        <motion.div
+                            initial={{ opacity: 0, x: -50 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ duration: 0.8 }}
+                        >
+                            <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono mb-6 border ${themeColors.border} ${darkMode ? 'bg-white/5' : 'bg-black/5'}`}>
+                                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                                AVAILABLE FOR HIRE • ILORIN & REMOTE
+                            </div>
+                            
+                            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.1] mb-6">
+                                I don't write code. <br />
+                                I write <span className={themeColors.accent}>logic</span>.
+                            </h1>
+                            
+                            <p className={`text-base md:text-xl ${themeColors.textSub} mb-8 leading-relaxed max-w-lg`}>
+                                I am <strong className={darkMode ? 'text-white' : 'text-black'}>Ismail Gidado</strong>. 
+                                A Full Stack Engineer from Ilorin. While others play games, I build the engines that run them. 
+                                Specialized in scalable architecture.
+                            </p>
+
+                            <div className="flex flex-wrap gap-4">
+                                <a href="https://wa.me/2347057581322" className={`px-8 py-3.5 font-bold rounded-lg transition-transform hover:-translate-y-1 btn-shadow border border-current ${themeColors.btn}`}>
+                                    Let's Talk Logic
+                                </a>
+                                <a href="#work" className={`px-8 py-3.5 font-bold rounded-lg border ${themeColors.border} hover:border-blue-500 transition-colors`}>
+                                    See My Code
+                                </a>
+                            </div>
+
+                            {/* Tech Stack Links */}
+                            <div className="mt-12 pt-8 border-t border-dashed border-gray-700/30">
+                                <p className="text-xs font-mono uppercase tracking-widest mb-4 opacity-50">Core Architecture</p>
+                                <div className="flex flex-wrap gap-x-4 gap-y-4 sm:gap-x-8">
+                                    {TECH_STACK.map((tech) => (
+                                        <a href={tech.url} target="_blank" key={tech.name} className="flex items-center gap-2 text-sm font-mono hover:text-blue-500 transition-colors opacity-70 hover:opacity-100">
+                                            <img src={tech.icon} alt={tech.name} className="w-6 h-6" /> {tech.name}
+                                        </a>
+                                    ))}
+                                </div>
+                            </div>
+                        </motion.div>
+
+                        {/* --- IMAGE AREA --- */}
+                        <motion.div 
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ delay: 0.3, duration: 0.8 }}
+                            className="relative h-[400px] sm:h-[500px] hidden lg:flex items-center justify-center"
+                        >
+                            {/* Decorative Elements behind image */}
+                            <div className={`absolute inset-0 bg-gradient-to-tr ${darkMode ? 'from-blue-900/20 to-purple-900/20' : 'from-blue-100 to-purple-100'} rounded-full blur-3xl`}></div>
+                            
+                            {/* IMAGE */}
+                            <div className="relative z-10 w-full h-full flex items-end justify-center">
+                                <img src="profile.png" alt="Ismail Gidado" className="max-h-full object-contain drop-shadow-2xl" />
+                                
+                                <motion.div 
+                                    animate={{ y: [0, -10, 0] }}
+                                    transition={{ repeat: Infinity, duration: 4 }}
+                                    className={`absolute bottom-10 -left-6 p-4 rounded-xl border ${themeColors.border} ${darkMode ? 'bg-black/80' : 'bg-white/80'} backdrop-blur-md shadow-xl`}
+                                >
+                                    <div className="text-xs font-mono text-gray-500 mb-1">CURRENT STATUS</div>
+                                    <div className="text-xl font-bold flex items-center gap-2">
+                                        3 Projects <span className="text-xs font-normal opacity-60">completed</span>
+                                    </div>
+                                </motion.div>
+                            </div>
+                        </motion.div>
+                    </header>
+
+                    {/* --- Philosophy Section (Inspiring Content) --- */}
+                    <section id="philosophy" className={`py-20 border-y ${themeColors.border}`}>
+                        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+                            <h2 className="text-3xl font-bold mb-8">The Fresh Advantage</h2>
+                            <div className="grid md:grid-cols-3 gap-8">
+                                <motion.div 
+                                    className="p-6 rounded-lg hover:shadow-lg hover:bg-opacity-10 transition-all duration-300"
+                                    initial={{ opacity: 0, x: -100 }}
+                                    whileInView={{ opacity: 1, x: 0 }}
+                                    transition={{ duration: 0.5, delay: 0.1 }}
+                                    whileHover={{ scale: 1.05, boxShadow: "0px 0px 15px rgba(59, 130, 246, 0.3)" }}
+                                >
+                                    <h3 className={`text-xl font-bold mb-3 ${themeColors.accent}`}>Hunger</h3>
+                                    <p className={`text-sm ${themeColors.textSub}`}>No burnout from years of corporate grind. Pure curiosity drives me to code relentlessly.</p>
+                                </motion.div>
+                                <motion.div 
+                                    className="p-6 rounded-lg hover:shadow-lg hover:bg-opacity-10 transition-all duration-300"
+                                    initial={{ opacity: 0, x: 0 }}
+                                    whileInView={{ opacity: 1, x: 0 }}
+                                    transition={{ duration: 0.5, delay: 0.2 }}
+                                    whileHover={{ scale: 1.05, boxShadow: "0px 0px 15px rgba(59, 130, 246, 0.3)" }}
+                                >
+                                    <h3 className={`text-xl font-bold mb-3 ${themeColors.accent}`}>Modernity</h3>
+                                    <p className={`text-sm ${themeColors.textSub}`}>Trained on cutting-edge tech: React 18, Server Components, AI tools from day one.</p>
+                                </motion.div>
+                                <motion.div 
+                                    className="p-6 rounded-lg hover:shadow-lg hover:bg-opacity-10 transition-all duration-300"
+                                    initial={{ opacity: 0, x: 100 }}
+                                    whileInView={{ opacity: 1, x: 0 }}
+                                    transition={{ duration: 0.5, delay: 0.3 }}
+                                    whileHover={{ scale: 1.05, boxShadow: "0px 0px 15px rgba(59, 130, 246, 0.3)" }}
+                                >
+                                    <h3 className={`text-xl font-bold mb-3 ${themeColors.accent}`}>Speed</h3>
+                                    <p className={`text-sm ${themeColors.textSub}`}>Direct collaboration: Idea to code to deployment without layers of bureaucracy.</p>
+                                </motion.div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* --- Projects Section --- */}
+                    <section id="work" className="py-24 px-4 sm:px-6 max-w-6xl mx-auto">
+                        <div className="flex justify-between items-end mb-12">
+                            <div>
+                                <h2 className="text-4xl font-bold mb-2">Deployed Systems</h2>
+                                <p className={themeColors.textSub}>Not just tutorials. These are live products.</p>
+                            </div>
+                            <div className="hidden md:block h-px w-32 bg-gray-700 mb-4"></div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {PROJECTS.map((project, i) => (
+                                <motion.a 
+                                    key={i}
+                                    href={project.link}
+                                    target="_blank"
+                                    whileHover={{ y: -8 }}
+                                    className={`group block p-8 h-full rounded-2xl border ${themeColors.border} ${darkMode ? 'bg-[#121214]' : 'bg-gray-50'} hover:border-blue-500 transition-all`}
+                                >
+                                    <div className="text-xs font-mono text-blue-500 mb-4 uppercase tracking-wider">{project.category}</div>
+                                    <h3 className="text-2xl font-bold mb-3 group-hover:underline decoration-blue-500 underline-offset-4">{project.title}</h3>
+                                    <p className={`text-sm ${themeColors.textSub} mb-6 leading-relaxed`}>{project.desc}</p>
+                                    <div className="flex flex-wrap gap-2 mt-auto">
+                                        {project.stack.map(tech => (
+                                            <span key={tech} className={`text-xs px-2 py-1 rounded border ${themeColors.border} font-mono opacity-60`}>{tech}</span>
+                                        ))}
+                                    </div>
+                                </motion.a>
+                            ))}
+                        </div>
+                    </section>
+
+                    {/* --- Pricing Section --- */}
+                    <section id="pricing" className={`py-24 px-4 sm:px-6 border-t ${themeColors.border} bg-opacity-50`}>
+                        <div className="max-w-6xl mx-auto">
+                            <div className="text-center mb-12">
+                                <h2 className="text-4xl font-bold mb-4">Transparent Investment</h2>
+                                <p className={`text-base sm:text-lg ${themeColors.textSub} mb-6`}>Tailored plans for web and mobile development. Each plan includes custom design, responsive layouts, basic SEO/security (for web), testing, deployment, and post-launch support. Prices in NGN; extras like domain/hosting or advanced features (e.g., AI integration) quoted separately. 50% deposit upfront via bank transfer or Paystack. Full payment on delivery. Revisions and timelines flexible based on scope—contact for custom quotes.</p>
+                                <div className="inline-flex rounded-lg p-1 bg-gray-800/10 border border-gray-500/20">
+                                    <button onClick={() => setActiveTab('web')} className={`px-6 py-2 rounded-md text-sm font-bold transition-all ${activeTab === 'web' ? (darkMode ? 'bg-white text-black' : 'bg-black text-white') : 'text-gray-500'}`}>Web</button>
+                                    <button onClick={() => setActiveTab('app')} className={`px-6 py-2 rounded-md text-sm font-bold transition-all ${activeTab === 'app' ? (darkMode ? 'bg-white text-black' : 'bg-black text-white') : 'text-gray-500'}`}>Mobile</button>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                {/* Basic Tier */}
+                                <motion.div 
+                                    className={`p-8 rounded-2xl border ${themeColors.border} opacity-80 transition-opacity`}
+                                    initial={{ opacity: 0, x: -100 }}
+                                    whileInView={{ opacity: 1, x: 0 }}
+                                    transition={{ duration: 0.5, delay: 0.1 }}
+                                    whileHover={{ scale: 1.02, boxShadow: "0px 0px 15px rgba(59, 130, 246, 0.3)" }}
+                                >
+                                    <h3 className="text-xl font-bold font-mono text-gray-400">{activeTab === 'web' ? 'Basic Web' : 'Basic App'}</h3>
+                                    <div className="text-3xl font-bold my-4">
+                                        {activeTab === 'web' ? '₦45,000 - ₦85,000' : '₦169,000 - ₦338,000'}
+                                    </div>
+                                    <p className="text-sm text-gray-500 mb-6 border-l-2 border-blue-500 pl-4">
+                                        {activeTab === 'web' ? 'Entry-level package for simple online presence. Best for personal sites, landing pages, or small businesses starting out. Includes basic customization and quick setup.' : 'Minimal viable product for mobile. Ideal for info apps or prototypes to validate ideas without complex features.'}
+                                    </p>
+                                    <ul className="space-y-3 text-sm">
+                                        <li className="flex gap-3"><span>✓</span> {activeTab === 'web' ? '1–5 pages (Home, About, Services, Contact)' : '4–8 screens with basic navigation'}</li>
+                                        <li className="flex gap-3"><span>✓</span> {activeTab === 'web' ? 'Fully responsive (mobile/desktop)' : 'Cross-platform (Android & iOS via React Native)'}</li>
+                                        <li className="flex gap-3"><span>✓</span> {activeTab === 'web' ? 'Contact form, basic SEO setup' : 'Offline support, simple features (e.g., display info)'}</li>
+                                        <li className="flex gap-3"><span>✓</span> {activeTab === 'web' ? 'Deployment to free hosting (Vercel/Netlify)' : 'Emulator testing + build files'}</li>
+                                        <li className="flex gap-3"><span>✓</span> Delivery: {activeTab === 'web' ? '4–8 days' : '3–4 weeks'}</li>
+                                        <li className="flex gap-3"><span>✓</span> 2 Revisions + Quick Training</li>
+                                    </ul>
+                                </motion.div>
+
+                                {/* Standard Tier */}
+                                <motion.div 
+                                    className={`p-8 rounded-2xl border ${themeColors.border} opacity-80 transition-opacity`}
+                                    initial={{ opacity: 0, x: 0 }}
+                                    whileInView={{ opacity: 1, x: 0 }}
+                                    transition={{ duration: 0.5, delay: 0.2 }}
+                                    whileHover={{ scale: 1.02, boxShadow: "0px 0px 15px rgba(59, 130, 246, 0.3)" }}
+                                >
+                                    <h3 className="text-xl font-bold font-mono text-gray-400">{activeTab === 'web' ? 'Standard Web' : 'Standard App'}</h3>
+                                    <div className="text-3xl font-bold my-4">
+                                        {activeTab === 'web' ? '₦104,000 - ₦208,000' : '₦455,000 - ₦845,000'}
+                                    </div>
+                                    <p className="text-sm text-gray-500 mb-6 border-l-2 border-blue-500 pl-4">
+                                        {activeTab === 'web' ? 'Mid-tier for expanding needs. Suited for blogs, portfolios, or businesses adding features like galleries or user interactions.' : 'User-focused app with core functionalities. Good for apps needing login, data storage, and basic integrations.'}
+                                    </p>
+                                    <ul className="space-y-3 text-sm">
+                                        <li className="flex gap-3"><span>✓</span> {activeTab === 'web' ? '6–10 pages with custom tweaks' : 'Login/signup, notifications, simple database'}</li>
+                                        <li className="flex gap-3"><span>✓</span> {activeTab === 'web' ? 'Blog/gallery, dynamic features (e.g., sliders)' : 'API connections, push alerts'}</li>
+                                        <li className="flex gap-3"><span>✓</span> {activeTab === 'web' ? 'Enhanced SEO, speed optimization' : 'Device testing, offline capabilities'}</li>
+                                        <li className="flex gap-3"><span>✓</span> {activeTab === 'web' ? '1 month free support' : 'Basic backend setup (Firebase)'}</li>
+                                        <li className="flex gap-3"><span>✓</span> Delivery: {activeTab === 'web' ? '12–17 days' : '5–7 weeks'}</li>
+                                        <li className="flex gap-3"><span>✓</span> 4 Revisions + 1 Month Support</li>
+                                    </ul>
+                                </motion.div>
+
+                                {/* Premium Tier */}
+                                <motion.div 
+                                    className={`relative p-8 rounded-2xl border-2 border-blue-600 ${darkMode ? 'bg-blue-900/10' : 'bg-blue-50'} transition-opacity`}
+                                    initial={{ opacity: 0, x: 100 }}
+                                    whileInView={{ opacity: 1, x: 0 }}
+                                    transition={{ duration: 0.5, delay: 0.3 }}
+                                    whileHover={{ scale: 1.02, boxShadow: "0px 0px 15px rgba(59, 130, 246, 0.3)" }}
+                                >
+                                    <div className="absolute top-0 right-0 bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-bl-lg rounded-tr-lg">PREMIUM</div>
+                                    <h3 className="text-xl font-bold font-mono text-blue-500">{activeTab === 'web' ? 'Premium Web' : 'Advanced App'}</h3>
+                                    <div className="text-3xl font-bold my-4">
+                                        {activeTab === 'web' ? '₦260,000 - ₦520,000' : '₦1,040,000+'}
+                                    </div>
+                                    <p className="text-sm text-gray-500 mb-6 border-l-2 border-blue-500 pl-4">
+                                        {activeTab === 'web' ? 'Advanced package for complex sites like e-commerce or dashboards. Includes full features, integrations, and ongoing support.' : 'Enterprise-level app with payments, real-time, and custom modules. For production apps ready to scale.'}
+                                    </p>
+                                    <ul className="space-y-3 text-sm">
+                                        <li className="flex gap-3"><span>✓</span> {activeTab === 'web' ? '10+ pages or SPA' : 'Full features (e-commerce, chat, maps)'}</li>
+                                        <li className="flex gap-3"><span>✓</span> {activeTab === 'web' ? 'E-commerce (Paystack/Flutterwave), user logins' : 'Advanced backend, payments integration'}</li>
+                                        <li className="flex gap-3"><span>✓</span> {activeTab === 'web' ? 'Full SEO, security, performance tuning' : 'App Store publishing, real-time updates'}</li>
+                                        <li className="flex gap-3"><span>✓</span> {activeTab === 'web' ? 'Training + documentation' : 'Comprehensive testing + handover'}</li>
+                                        <li className="flex gap-3"><span>✓</span> Delivery: {activeTab === 'web' ? '3–5 weeks' : '3–5 months'}</li>
+                                        <li className="flex gap-3"><span>✓</span> Unlimited Revisions + 3 Months Support</li>
+                                    </ul>
+                                </motion.div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* --- Footer / Contact --- */}
+                    <footer className={`py-20 px-4 sm:px-6 border-t ${themeColors.border} text-center`}>
+                        <h2 className="text-3xl sm:text-4xl md:text-6xl font-black mb-8 tracking-tighter uppercase opacity-90">
+                            Ready to shock <br/> the industry?
+                        </h2>
+                        
+                        <div className="flex flex-col md:flex-row justify-center items-center gap-6 mb-12">
+                            <a href="mailto:gidadoismail24@gmail.com" className={`flex items-center gap-2 px-6 py-3 rounded-lg border ${themeColors.border} hover:bg-blue-500 hover:text-white hover:border-blue-500 transition-all`}>
+                                gidadoismail24@gmail.com
+                            </a>
+                            <a href="https://wa.me/2347057581322" className={`flex items-center gap-2 px-6 py-3 rounded-lg border ${themeColors.border} hover:bg-green-600 hover:text-white hover:border-green-600 transition-all`}>
+                                +234 705 758 1322
+                            </a>
+                        </div>
+
+                        <div className="text-xs font-mono text-gray-500">
+                            &copy; 2026 ISMAIL GIDADO. ALL RIGHTS RESERVED.<br/>
+                        </div>
+                    </footer>
+
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
